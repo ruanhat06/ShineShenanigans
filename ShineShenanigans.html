@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Shine Shenanigans</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdn.emailjs.com/dist/email.min.js"></script>
+    <!-- Google Fonts for professional look -->
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:700,400&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Montserrat', Arial, sans-serif;
+            margin: 0;
+            background: url("C:\Users\ruanh\OneDrive\Pictures\Kruger wildtuin 2025\128___07\IMG_0772.JPG") no-repeat center center fixed;
+            background-size: cover;
+            color: #1a1a1a;
+        }
+        header {
+            background: rgba(255,255,255,0.95);
+            padding: 20px 0;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        header img {
+            height: 60px;
+            vertical-align: middle;
+        }
+        header h1 {
+            display: inline-block;
+            margin: 0 15px;
+            font-size: 2.2em;
+            vertical-align: middle;
+        }
+        header p {
+            font-size: 1.1em;
+            color: #555;
+            margin-top: 5px;
+        }
+        nav {
+            background: #2d3e50;
+            display: flex;
+            justify-content: center;
+        }
+        nav a {
+            color: #fff;
+            text-decoration: none;
+            padding: 16px 24px;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+        nav a:hover, nav a.active {
+            background: #1abc9c;
+        }
+        main {
+            max-width: 1100px;
+            margin: 30px auto;
+            background: rgba(255,255,255,0.85);
+            border-radius: 18px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.18);
+            padding: 40px 30px 30px 30px;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.18);
+        }
+        .hidden { display: none; }
+        .product-list { display: flex; flex-wrap: wrap; gap: 24px; }
+        .product-card {
+            background: rgba(255,255,255,0.85);
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(31,38,135,0.10);
+            border: 1px solid rgba(26,188,156,0.10);
+            transition: box-shadow 0.2s, transform 0.1s;
+            width: 220px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+        }
+        .product-card:hover {
+            box-shadow: 0 8px 32px rgba(26,188,156,0.18);
+            transform: translateY(-4px) scale(1.03);
+        }
+        .product-card img { width: 100%; height: 120px; object-fit: cover; border-radius: 6px;}
+        .product-card h3 { margin: 12px 0 8px;}
+        .btn {
+            background: linear-gradient(90deg, #1abc9c 0%, #159c7c 100%);
+            color: #fff;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: 700;
+            margin-top: 8px;
+            font-size: 1em;
+            box-shadow: 0 2px 8px rgba(26,188,156,0.08);
+            transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+        }
+        .btn:hover, .btn:focus {
+            background: linear-gradient(90deg, #159c7c 0%, #1abc9c 100%);
+            transform: translateY(-2px) scale(1.04);
+            box-shadow: 0 4px 16px rgba(26,188,156,0.18);
+        }
+        .btn:active {
+            background: #159c7c;
+            transform: scale(0.98);
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            background: rgba(255,255,255,0.7);
+            border: 1.5px solid #1abc9c;
+            font-size: 1em;
+            transition: border 0.2s, box-shadow 0.2s;
+            width: 100%;
+            padding: 8px;
+            border-radius: 4px;
+        }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            border: 1.5px solid #159c7c;
+            outline: none;
+            box-shadow: 0 0 0 2px #1abc9c33;
+        }
+        .cart-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        .cart-table th, .cart-table td {
+            background: rgba(255,255,255,0.7);
+            border: 1px solid #ddd;
+            padding: 10px;
+        }
+        .cart-table th {
+            background: #f0f0f0;
+        }
+        .review-list {
+            margin-top: 20px;
+        }
+        .review {
+            border-bottom: 1px solid #eee;
+            padding: 10px 0;
+        }
+        .admin-panel {
+            display: flex;
+            gap: 40px;
+        }
+        .admin-section {
+            flex: 1;
+        }
+        .admin-section h3 {
+            margin-top: 0;
+        }
+        .error {
+            color: #c0392b;
+            font-size: 0.95em;
+        }
+        .success {
+            color: #27ae60;
+            font-size: 0.95em;
+        }
+        /* Toast notification polish */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            min-width: 220px;
+            background: rgba(26,188,156,0.98);
+            color: #fff;
+            padding: 18px 32px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1.1em;
+            box-shadow: 0 4px 24px rgba(31,38,135,0.18);
+            z-index: 9999;
+            opacity: 0;
+            animation: toast-in 0.3s forwards, toast-out 0.3s 2.7s forwards;
+        }
+        .toast.error {
+            background: rgba(192,57,43,0.98);
+        }
+        @keyframes toast-in {
+            from { opacity: 0; transform: translateY(30px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes toast-out {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+        @media (max-width: 700px) {
+            main { padding: 10px;}
+            .product-list { flex-direction: column; align-items: center;}
+            .admin-panel { flex-direction: column;}
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <img src="C:\Users\ruanh\OneDrive\Documents\Custom Office Templates\ShineShenanigansLogo.jpg" alt="Shine Shenanigans Logo">
+        <h1>Shine Shenanigans</h1>
+        <p>Keeping your ride clean effortlessly</p>
+    </header>
+    <nav>
+        <a href="#" id="nav-home" class="active">Home</a>
+        <a href="#" id="nav-products">Products</a>
+        <a href="#" id="nav-cart">Cart</a>
+        <a href="#" id="nav-login">Login/Register</a>
+        <a href="#" id="nav-admin" class="hidden">Admin</a>
+    </nav>
+    <main>
+        <!-- Home Page -->
+        <section id="page-home">
+            <h2>Welcome to Shine Shenanigans</h2>
+            <p>
+                Shine Shenanigans is your trusted partner for premium bicycle cleaning products in South Africa.<br>
+                <strong>Founded:</strong> 2025<br>
+                <strong>Founders:</strong> Abbygail Nieuwoudt & Ruan Hattingh<br>
+                <strong>Location:</strong> South Africa
+            </p>
+            <h3>Our Goals</h3>
+            <ul>
+                <li>Deliver high-quality, eco-friendly cleaning solutions for cyclists.</li>
+                <li>Promote sustainable biking culture and community engagement.</li>
+                <li>Provide excellent customer service and fast order updates.</li>
+            </ul>
+            <h3>Our Purpose</h3>
+            <p>
+                We believe every ride deserves to shine. Our products are designed to clean, protect, and extend the life of your bicycle, so you can focus on the adventure ahead.
+            </p>
+            <h3>Contact Us</h3>
+            <p>
+                Email: <a href="mailto:info@shineshenanigans.co.za">info@shineshenanigans.co.za</a><br>
+                Phone: +27 12 345 6789<br>
+                Address: 123 Cycle Lane, Cape Town, South Africa
+            </p>
+        </section>
+        <!-- Products Page -->
+        <section id="page-products" class="hidden">
+            <h2>Our Products</h2>
+            <div class="product-list" id="product-list"></div>
+            <div id="product-detail" class="hidden"></div>
+        </section>
+        <!-- Cart Page -->
+        <section id="page-cart" class="hidden">
+            <h2>Your Cart</h2>
+            <table class="cart-table" id="cart-table"></table>
+            <form id="checkout-form" class="hidden">
+                <h3>Checkout</h3>
+                <div class="form-group">
+                    <label for="checkout-address">Delivery Address</label>
+                    <input type="text" id="checkout-address" required>
+                </div>
+                <button type="submit" class="btn">Place Order</button>
+                <div id="checkout-message"></div>
+            </form>
+        </section>
+        <!-- Login/Register Page -->
+        <section id="page-login" class="hidden">
+            <h2>Login / Register</h2>
+            <div id="login-form-section">
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="login-username">Username</label>
+                        <input type="text" id="login-username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password" required>
+                    </div>
+                    <button type="submit" class="btn">Login</button>
+                    <div id="login-message"></div>
+                </form>
+            </div>
+            <hr>
+            <div id="register-form-section">
+                <form id="register-form">
+                    <div class="form-group">
+                        <label for="register-username">Username</label>
+                        <input type="text" id="register-username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-password">Password</label>
+                        <input type="password" id="register-password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-email">Email</label>
+                        <input type="email" id="register-email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-id">Identification Number</label>
+                        <input type="text" id="register-id" required pattern="\d{13}" maxlength="13">
+                        <small>South African ID: 13 digits</small>
+                    </div>
+                    <button type="submit" class="btn">Register</button>
+                    <div id="register-message"></div>
+                </form>
+            </div>
+        </section>
+        <!-- Admin Page -->
+        <section id="page-admin" class="hidden">
+            <h2>Admin Panel</h2>
+            <div class="admin-panel">
+                <div class="admin-section">
+                    <h3>Manage Products</h3>
+                    <form id="admin-add-product-form">
+                        <div class="form-group">
+                            <label for="admin-product-name">Product Name</label>
+                            <input type="text" id="admin-product-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="admin-product-desc">Description</label>
+                            <textarea id="admin-product-desc" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="admin-product-price">Price (ZAR)</label>
+                            <input type="number" id="admin-product-price" required min="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="admin-product-stock">Stock</label>
+                            <input type="number" id="admin-product-stock" required min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="admin-product-image">Photo</label>
+                            <input type="file" id="admin-product-image" accept="image/*" required>
+                        </div>
+                        <button type="submit" class="btn">Add Product</button>
+                        <div id="admin-add-message"></div>
+                    </form>
+                    <div id="admin-product-list"></div>
+                </div>
+                <div class="admin-section">
+                    <h3>Orders</h3>
+                    <div id="admin-orders-list"></div>
+                </div>
+                <div class="admin-section">
+                    <h3>Accounts</h3>
+                    <div id="admin-accounts-list"></div>
+                </div>
+            </div>
+        </section>
+        <!-- Logout Button -->
+        <div id="logout-section" class="hidden" style="text-align:right;">
+            <button id="logout-btn" class="btn">Logout</button>
+        </div>
+    </main>
+    <script>
+    // --- Data Storage ---
+    // Initialize EmailJS (replace with your EmailJS user ID)
+    emailjs.init('YOUR_USER_ID');
+    const paymentInfo = 'Bank XYZ, Account 123456789';
+
+    // Load from localStorage or use defaults
+    let products = JSON.parse(localStorage.getItem('products')) || [
+        {
+            id: 1,
+            name: "Bicycle Degreaser",
+            desc: "Powerful degreaser for chains and gears. Eco-friendly and fast acting.",
+            price: 120,
+            stock: 20,
+            image: "degreaser.jpg",
+            reviews: []
+        },
+        {
+            id: 2,
+            name: "Bicycle Wash (Premix)",
+            desc: "Ready-to-use bicycle wash for quick cleaning. Safe for all surfaces.",
+            price: 80,
+            stock: 30,
+            image: "wash_premix.jpg",
+            reviews: []
+        },
+        {
+            id: 3,
+            name: "Bicycle Wash (Concentrate)",
+            desc: "Concentrated formula for deep cleaning. Dilute as needed.",
+            price: 150,
+            stock: 15,
+            image: "wash_concentrate.jpg",
+            reviews: []
+        }
+    ];
+    let users = JSON.parse(localStorage.getItem('users')) || [
+        {username: "admin", password: "admin123", email: "admin@shine.co.za", id: "0000000000000", isAdmin: true, orders: []}
+    ];
+    let currentUser = null;
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+    let orders = JSON.parse(localStorage.getItem('orders')) || [];
+
+    // Save to localStorage whenever data changes
+    function saveData() {
+        localStorage.setItem('products', JSON.stringify(products));
+        localStorage.setItem('users', JSON.stringify(users));
+        localStorage.setItem('cart', JSON.stringify(cart));
+        localStorage.setItem('orders', JSON.stringify(orders));
+    }
+
+    // --- Navigation ---
+    function showPage(pageId) {
+        document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+        document.getElementById(pageId).classList.remove('hidden');
+        document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+        if (pageId === 'page-home') document.getElementById('nav-home').classList.add('active');
+        if (pageId === 'page-products') document.getElementById('nav-products').classList.add('active');
+        if (pageId === 'page-cart') document.getElementById('nav-cart').classList.add('active');
+        if (pageId === 'page-login') document.getElementById('nav-login').classList.add('active');
+        if (pageId === 'page-admin') document.getElementById('nav-admin').classList.add('active');
+        document.getElementById('logout-section').classList.toggle('hidden', !currentUser);
+    }
+    document.getElementById('nav-home').onclick = () => showPage('page-home');
+    document.getElementById('nav-products').onclick = () => { renderProducts(); showPage('page-products'); };
+    document.getElementById('nav-cart').onclick = () => { renderCart(); showPage('page-cart'); };
+    document.getElementById('nav-login').onclick = () => { clearLoginForms(); showPage('page-login'); };
+    document.getElementById('nav-admin').onclick = () => { renderAdminPanel(); showPage('page-admin'); };
+
+    // --- Products Page ---
+    function renderProducts() {
+        let list = document.getElementById('product-list');
+        list.innerHTML = '';
+        products.forEach(prod => {
+            let card = document.createElement('div');
+            card.className = 'product-card';
+            card.innerHTML = `
+                <img src="${prod.image}" alt="${prod.name}">
+                <h3>${prod.name}</h3>
+                <p>R${prod.price}</p>
+                <button class="btn" onclick="showProductDetail(${prod.id})">View Details</button>
+            `;
+            list.appendChild(card);
+        });
+        document.getElementById('product-detail').classList.add('hidden');
+    }
+    window.showProductDetail = function(id) {
+        let prod = products.find(p => p.id === id);
+        let detail = document.getElementById('product-detail');
+        detail.innerHTML = `
+            <h3>${prod.name}</h3>
+            <img src="${prod.image}" alt="${prod.name}" style="width:220px;">
+            <p>${prod.desc}</p>
+            <p><strong>Price:</strong> R${prod.price}</p>
+            <p><strong>Stock:</strong> ${prod.stock}</p>
+            <button class="btn" onclick="addToCart(${prod.id})">Add to Cart</button>
+            <h4>Reviews</h4>
+            <div class="review-list">
+                ${prod.reviews.map(r => `<div class="review"><strong>${r.user}:</strong> ${r.text}</div>`).join('')}
+            </div>
+            ${currentUser ? `
+            <form id="review-form">
+                <div class="form-group">
+                    <label for="review-text">Leave a review</label>
+                    <textarea id="review-text" required></textarea>
+                </div>
+                <button type="submit" class="btn">Submit Review</button>
+            </form>
+            ` : `<p><em>Login to leave a review.</em></p>`}
+            <button class="btn" onclick="closeProductDetail()">Back to Products</button>
+        `;
+        detail.classList.remove('hidden');
+        document.getElementById('product-list').innerHTML = '';
+        if (currentUser) {
+            document.getElementById('review-form').onsubmit = function(e) {
+                e.preventDefault();
+                let text = document.getElementById('review-text').value.trim();
+                if (text) {
+                    prod.reviews.push({user: currentUser.username, text});
+                    showProductDetail(id);
+                }
+            };
+        }
+    }
+    window.closeProductDetail = function() {
+        renderProducts();
+    }
+    window.addToCart = function(id) {
+        let prod = products.find(p => p.id === id);
+        if (prod.stock < 1) {
+            showToast("Sorry, out of stock!", 'error');
+            return;
+        }
+        let item = cart.find(i => i.id === id);
+        if (item) {
+            if (item.qty < prod.stock) item.qty++;
+        } else {
+            cart.push({id, qty: 1});
+        }
+        saveData();
+        showToast("Added to cart!");
+    }
+
+    // --- Cart Page ---
+    function renderCart() {
+        let table = document.getElementById('cart-table');
+        if (cart.length === 0) {
+            table.innerHTML = "<tr><td>Your cart is empty.</td></tr>";
+            document.getElementById('checkout-form').classList.add('hidden');
+            return;
+        }
+        let rows = `<tr>
+            <th>Product</th><th>Qty</th><th>Price</th><th>Total</th><th>Action</th>
+        </tr>`;
+        let total = 0;
+        cart.forEach(item => {
+            let prod = products.find(p => p.id === item.id);
+            let itemTotal = prod.price * item.qty;
+            total += itemTotal;
+            rows += `<tr>
+                <td>${prod.name}</td>
+                <td>
+                    <input type="number" min="1" max="${prod.stock}" value="${item.qty}" style="width:50px;"
+                        onchange="updateCartQty(${item.id}, this.value)">
+                </td>
+                <td>R${prod.price}</td>
+                <td>R${itemTotal}</td>
+                <td><button class="btn" onclick="removeFromCart(${item.id})">Remove</button></td>
+            </tr>`;
+        });
+        rows += `<tr><td colspan="3"><strong>Total</strong></td><td colspan="2"><strong>R${total}</strong></td></tr>`;
+        table.innerHTML = rows;
+        document.getElementById('checkout-form').classList.remove('hidden');
+        document.getElementById('checkout-message').innerHTML = '';
+    }
+    window.updateCartQty = function(id, qty) {
+        qty = parseInt(qty);
+        let prod = products.find(p => p.id === id);
+        if (qty > prod.stock) qty = prod.stock;
+        if (qty < 1) qty = 1;
+        let item = cart.find(i => i.id === id);
+        item.qty = qty;
+        renderCart();
+        saveData();
+    }
+    window.removeFromCart = function(id) {
+        cart = cart.filter(i => i.id !== id);
+        renderCart();
+        saveData();
+    }
+    document.getElementById('checkout-form').onsubmit = function(e) {
+        e.preventDefault();
+        if (!currentUser) {
+            showToast('Please login to checkout.', 'error');
+            return;
+        }
+        let address = document.getElementById('checkout-address').value.trim();
+        if (!address) {
+            showToast('Address required.', 'error');
+            return;
+        }
+        let order = {
+            user: currentUser.username,
+            items: cart.map(i => ({...i})),
+            address,
+            status: "Processing"
+        };
+        orders.push(order);
+        saveData();
+        currentUser.orders = currentUser.orders || [];
+        currentUser.orders.push(order);
+        cart.forEach(item => {
+            let prod = products.find(p => p.id === item.id);
+            prod.stock -= item.qty;
+        });
+        cart = [];
+        saveData();
+        showToast('Order placed! You will receive email updates.');
+        sendEmail(currentUser.email, "Order Confirmation", "Thank you for your order! We'll keep you updated.");
+        sendEmail("admin@shine.co.za", "New Order", `Order from ${currentUser.username}: ${JSON.stringify(order)}`);
+        setTimeout(renderCart, 2000);
+    };
+
+    // --- Login/Register ---
+    function clearLoginForms() {
+        document.getElementById('login-form').reset();
+        document.getElementById('register-form').reset();
+        document.getElementById('login-message').innerHTML = '';
+        document.getElementById('register-message').innerHTML = '';
+    }
+    document.getElementById('login-form').onsubmit = function(e) {
+        e.preventDefault();
+        let username = document.getElementById('login-username').value.trim();
+        let password = document.getElementById('login-password').value;
+        let user = users.find(u => u.username === username && u.password === password);
+        if (user) {
+            currentUser = user;
+            showToast('Login successful!');
+            setTimeout(() => {
+                showPage('page-home');
+                document.getElementById('nav-admin').classList.toggle('hidden', !user.isAdmin);
+            }, 1000);
+        } else {
+            showToast('Invalid credentials.', 'error');
+        }
+        clearLoginForms();
+    };
+    document.getElementById('register-form').onsubmit = function(e) {
+        e.preventDefault();
+        let username = document.getElementById('register-username').value.trim();
+        let password = document.getElementById('register-password').value;
+        let email = document.getElementById('register-email').value.trim();
+        let id = document.getElementById('register-id').value.trim();
+        if (!/^\d{13}$/.test(id)) {
+            showToast('Invalid ID number.', 'error');
+            return;
+        }
+        if (users.find(u => u.username === username)) {
+            showToast('Username already exists.', 'error');
+            return;
+        }
+        let user = {username, password, email, id, isAdmin: false, orders: []};
+        users.push(user);
+        saveData();
+        showToast('Registration successful! Please login.');
+        clearLoginForms();
+    };
+    document.getElementById('logout-btn').onclick = function() {
+        currentUser = null;
+        document.getElementById('nav-admin').classList.add('hidden');
+        showPage('page-home');
+    };
+
+    // --- Admin Panel ---
+    function renderAdminPanel() {
+        // Products
+        let prodList = document.getElementById('admin-product-list');
+        prodList.innerHTML = '<h4>Products</h4>';
+        products.forEach(prod => {
+            prodList.innerHTML += `
+                <div>
+                    <strong>${prod.name}</strong> (Stock: ${prod.stock}) - R${prod.price}
+                    <button class="btn" onclick="editProduct(${prod.id})">Edit</button>
+                    <button class="btn" onclick="deleteProduct(${prod.id})">Delete</button>
+                </div>
+            `;
+        });
+        // Orders
+        let ordersList = document.getElementById('admin-orders-list');
+        ordersList.innerHTML = orders.length ? orders.map((o, idx) => `
+            <div>
+                <strong>${o.user}</strong> - ${o.items.map(i => {
+                    let p = products.find(p => p.id === i.id);
+                    return `${p.name} x${i.qty}`;
+                }).join(', ')}<br>
+                Address: ${o.address}<br>
+                Status: ${o.status}
+                <button class="btn" onclick="window.markOrderCompleted(${idx})">Mark Completed</button>
+                <button class="btn" onclick="window.deleteOrder(${idx})">Delete</button>
+                <button class="btn" onclick="window.sendInvoiceEmail(orders[${idx}])">Send Invoice</button>
+            </div>
+        `).join('') : '<p>No orders yet.</p>';
+        // Accounts
+        let accountsList = document.getElementById('admin-accounts-list');
+        accountsList.innerHTML = users.map(u => `
+            <div>
+                <strong>${u.username}</strong> (${u.email}) - ${u.isAdmin ? 'Admin' : 'User'}
+            </div>
+        `).join('');
+    }
+    document.getElementById('admin-add-product-form').onsubmit = function(e) {
+        e.preventDefault();
+        let name = document.getElementById('admin-product-name').value.trim();
+        let desc = document.getElementById('admin-product-desc').value.trim();
+        let price = parseFloat(document.getElementById('admin-product-price').value);
+        let stock = parseInt(document.getElementById('admin-product-stock').value);
+        let imageInput = document.getElementById('admin-product-image');
+        if (!imageInput.files[0]) {
+            document.getElementById('admin-add-message').innerHTML = '<span class="error">Photo required.</span>';
+            return;
+        }
+        let reader = new FileReader();
+        reader.onload = function(evt) {
+            let image = evt.target.result;
+            let id = products.length ? Math.max(...products.map(p => p.id)) + 1 : 1;
+            products.push({id, name, desc, price, stock, image, reviews: []});
+            document.getElementById('admin-add-message').innerHTML = '<span class="success">Product added!</span>';
+            document.getElementById('admin-add-product-form').reset();
+            renderAdminPanel();
+            sendEmail("admin@shine.co.za", "Stock Update", `New product added: ${name}`);
+            saveData();
+        };
+        reader.readAsDataURL(imageInput.files[0]);
+    };
+    window.editProduct = function(id) {
+        let prod = products.find(p => p.id === id);
+        // Create a modal or prompt for editing, including image upload
+        const editDiv = document.createElement('div');
+        editDiv.style.position = 'fixed';
+        editDiv.style.top = '0';
+        editDiv.style.left = '0';
+        editDiv.style.width = '100vw';
+        editDiv.style.height = '100vh';
+        editDiv.style.background = 'rgba(0,0,0,0.5)';
+        editDiv.style.display = 'flex';
+        editDiv.style.alignItems = 'center';
+        editDiv.style.justifyContent = 'center';
+        editDiv.innerHTML = `
+            <div style="background:#fff;padding:24px;border-radius:8px;min-width:300px;max-width:90vw;">
+                <h3>Edit Product</h3>
+                <label>Name:<br><input id="edit-name" value="${prod.name}"></label><br><br>
+                <label>Description:<br><textarea id="edit-desc">${prod.desc}</textarea></label><br><br>
+                <label>Price:<br><input id="edit-price" type="number" value="${prod.price}"></label><br><br>
+                <label>Stock:<br><input id="edit-stock" type="number" value="${prod.stock}"></label><br><br>
+                <label>Current Image:<br><img src="${prod.image}" alt="Current Image" style="max-width:120px;display:block;margin-bottom:8px;"></label>
+                <label>New Image (optional):<br><input id="edit-image" type="file" accept="image/*"></label><br><br>
+                <button id="edit-save" class="btn">Save</button>
+                <button id="edit-cancel" class="btn">Cancel</button>
+            </div>
+        `;
+        document.body.appendChild(editDiv);
+        document.getElementById('edit-cancel').onclick = function() {
+            document.body.removeChild(editDiv);
+        };
+        document.getElementById('edit-save').onclick = function() {
+            prod.name = document.getElementById('edit-name').value;
+            prod.desc = document.getElementById('edit-desc').value;
+            prod.price = parseFloat(document.getElementById('edit-price').value);
+            prod.stock = parseInt(document.getElementById('edit-stock').value);
+            const imageInput = document.getElementById('edit-image');
+            if (imageInput.files && imageInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(evt) {
+                    prod.image = evt.target.result;
+                    renderAdminPanel();
+                    saveData();
+                    document.body.removeChild(editDiv);
+                };
+                reader.readAsDataURL(imageInput.files[0]);
+            } else {
+                renderAdminPanel();
+                saveData();
+                document.body.removeChild(editDiv);
+            }
+        };
+    };
+    window.deleteProduct = function(id) {
+        if (confirm("Are you sure you want to delete this product?")) {
+            products = products.filter(p => p.id !== id);
+            saveData();
+            renderAdminPanel();
+            showToast("Product deleted.");
+        }
+    };
+    window.deleteOrder = function(idx) {
+        if (confirm("Are you sure you want to delete this order?")) {
+            orders.splice(idx, 1);
+            saveData();
+            renderAdminPanel();
+            showToast("Order deleted.");
+        }
+    };
+
+    // --- Email Simulation ---
+    function sendEmail(to, subject, body) {
+        // Simulate email sending (replace with backend integration in production)
+        console.log(`Email to: ${to}\nSubject: ${subject}\nBody: ${body}`);
+    }
+    window.sendInvoiceEmail = function(order) {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        doc.text(`Invoice for ${order.user}`, 10, 10);
+        doc.text(`Amount: R${order.items.reduce((sum, i) => {
+            let p = products.find(p => p.id === i.id);
+            return sum + (p.price * i.qty);
+        }, 0)}`, 10, 20);
+        doc.text(`Payment Info: Bank XYZ, Account 123456789`, 10, 30);
+        doc.text(`Reference: ${order.user}`, 10, 40);
+        const pdfData = doc.output('datauristring');
+
+        // Find the user's email from the users array
+        let customer = users.find(u => u.username === order.user);
+        let customerEmail = customer ? customer.email : '';
+
+        // EmailJS send (replace with your service/template IDs)
+        emailjs.send('service_3fo4fm5','template_04flvvg', {
+            to_email: customerEmail,
+            message: `Please find your invoice attached. Payment info: Bank XYZ, Account 123456789. Reference: ${order.user}`,
+            pdf_invoice: pdfData
+        }).then(function(response) {
+            alert('Invoice sent!');
+        }, function(error) {
+            alert('Failed to send invoice.');
+        });
+    }
+
+    // --- Toast Notification ---
+    function showToast(message, type = 'success') {
+        let toast = document.createElement('div');
+        toast.textContent = message;
+        toast.className = 'toast' + (type === 'error' ? ' error' : '');
+        document.body.appendChild(toast);
+        setTimeout(() => { toast.remove(); }, 3000);
+    }
+
+    // --- Initial Page ---
+    showPage('page-home');
+    </script>
+</body>
+</html>
